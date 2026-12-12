@@ -13,3 +13,4 @@ INFRA/terraform/*.tfstate
 INFRA/terraform/*.tfstate.*
 INFRA/terraform/tfplan
 INFRA/terraform/terraform.tfvars
+terraform/variables.tf

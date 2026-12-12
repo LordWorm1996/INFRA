@@ -1,30 +1,14 @@
-resource "aws_security_group" "app" {
-  name        = "${var.project_name}-app-sg"
-  description = "HTTP public; SSH only from administrator CIDR"
-  vpc_id      = data.aws_vpc.default.id
+data "aws_vpc" "default" {
+  default = true
+}
 
-  ingress {
-    description = "Web interface"
-    from_port   = 80
-    to_port     = 80
-    protocol    = "tcp"
-    cidr_blocks = ["0.0.0.0/0"]
+data "aws_subnets" "default" {
+  filter {
+    name   = "vpc-id"
+    values = [data.aws_vpc.default.id]
   }
+}
 
-  ingress {
-    description = "Administrator SSH only"
-    from_port   = 22
-    to_port     = 22
-    protocol    = "tcp"
-    cidr_blocks = [var.admin_cidr]
-  }
-
-  egress {
-    from_port   = 0
-    to_port     = 0
-    protocol    = "-1"
-    cidr_blocks = ["0.0.0.0/0"]
-  }
-
-  tags = { Name = "${var.project_name}-app-sg" }
+data "aws_subnet" "selected" {
+  id = sort(data.aws_subnets.default.ids)[0]
 }

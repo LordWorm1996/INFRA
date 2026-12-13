@@ -7,7 +7,8 @@ variable "bucket_name" {
 }
 
 variable "github_subjects" {
-  type = list(string)
+  type    = list(string)
+  default = []
 }
 
 variable "infra_repo" {

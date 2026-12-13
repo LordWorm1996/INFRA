@@ -20,5 +20,5 @@ output "cloudfront_distribution_id" {
 }
 
 output "github_role_arn" {
-  value = aws_iam_role.github.arn
+  value = one(aws_iam_role.github[*].arn)
 }

@@ -37,7 +37,6 @@ locals {
   prefix = "${var.bucket_name}-${data.aws_caller_identity.current.account_id}"
 }
 
-# API file storage
 resource "aws_s3_bucket" "files" {
   bucket = "${local.prefix}-files"
 }
@@ -60,7 +59,6 @@ resource "aws_s3_bucket_cors_configuration" "files" {
   }
 }
 
-# File metadata
 resource "aws_dynamodb_table" "files" {
   name         = "file_metadata"
   billing_mode = "PAY_PER_REQUEST"
@@ -72,7 +70,6 @@ resource "aws_dynamodb_table" "files" {
   }
 }
 
-# Lambda role
 resource "aws_iam_role" "lambda" {
   name = "file_api_role"
 
@@ -114,7 +111,6 @@ resource "aws_iam_role_policy" "access" {
   })
 }
 
-# Temporary Lambda code; the application pipeline replaces it
 resource "aws_lambda_function" "api" {
   function_name = "file_upload_api"
   role          = aws_iam_role.lambda.arn
@@ -154,7 +150,6 @@ data "archive_file" "placeholder" {
   }
 }
 
-# API Gateway
 resource "aws_apigatewayv2_api" "api" {
   name          = "FileAPI"
   protocol_type = "HTTP"
@@ -199,7 +194,6 @@ resource "aws_lambda_permission" "api" {
   source_arn    = "${aws_apigatewayv2_api.api.execution_arn}/*/*"
 }
 
-# Frontend S3 bucket
 resource "aws_s3_bucket" "frontend" {
   bucket = "${local.prefix}-frontend"
 }
@@ -212,7 +206,6 @@ resource "aws_s3_bucket_public_access_block" "frontend" {
   restrict_public_buckets = true
 }
 
-# CloudFront access to private frontend bucket
 resource "aws_cloudfront_origin_access_control" "frontend" {
   name                              = "frontend-access"
   origin_access_control_origin_type = "s3"
@@ -276,18 +269,21 @@ resource "aws_s3_bucket_policy" "frontend" {
   })
 }
 
-# GitHub OIDC authentication
 data "tls_certificate" "github" {
+  count = length(var.github_subjects) > 0 ? 1 : 0
   url = "https://token.actions.githubusercontent.com"
 }
 
 resource "aws_iam_openid_connect_provider" "github" {
+  count = length(var.github_subjects) > 0 ? 1 : 0
   url             = "https://token.actions.githubusercontent.com"
   client_id_list  = ["sts.amazonaws.com"]
-  thumbprint_list = [data.tls_certificate.github.certificates[0].sha1_fingerprint]
+  thumbprint_list = [data.tls_certificate.github[0].certificates[0].sha1_fingerprint]
 }
 
 resource "aws_iam_role" "github" {
+  count = length(var.github_subjects) > 0 ? 1 : 0
+
   name = "github_actions_role"
 
   assume_role_policy = jsonencode({
@@ -296,7 +292,7 @@ resource "aws_iam_role" "github" {
       Effect = "Allow"
       Action = "sts:AssumeRoleWithWebIdentity"
       Principal = {
-        Federated = aws_iam_openid_connect_provider.github.arn
+        Federated = aws_iam_openid_connect_provider.github[0].arn
       }
       Condition = {
         StringEquals = {
@@ -309,7 +305,9 @@ resource "aws_iam_role" "github" {
 }
 
 resource "aws_iam_role_policy" "github" {
-  role = aws_iam_role.github.id
+  count = length(var.github_subjects) > 0 ? 1 : 0
+
+  role = aws_iam_role.github[0].id
   name = "github_deployment"
 
   policy = jsonencode({

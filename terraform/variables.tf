@@ -1,19 +1,17 @@
-
 variable "region" {
-  default = "eu-west-1"
+  default = "eu-north-1"
 }
 
 variable "bucket_name" {
   default = "cloud-foir-sss"
 }
 
-variable "github_owner" {
-  description = "Your GitHub username"
-  type        = string
+variable "github_subjects" {
+  type = list(string)
 }
 
 variable "infra_repo" {
-  default = "cloud-foir-sss"
+  default = "cloud-for-sss"
 }
 
 variable "app_repo" {

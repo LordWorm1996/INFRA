@@ -13,6 +13,12 @@ permissions:
 jobs:
   check:
     runs-on: ubuntu-latest
+    env:
+      TF_VAR_github_subjects: ${{ secrets.OIDC_SUBJECTS }}
+
+    defaults:
+      run:
+        working-directory: terraform
 
     steps:
       - name: Checkout
@@ -20,15 +26,19 @@ jobs:
 
       - name: Setup Terraform
         uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.10.5
+          terraform_wrapper: false
 
       - name: AWS Login
         uses: aws-actions/configure-aws-credentials@v4
         with:
+          mask-aws-account-id: true
           role-to-assume: ${{ secrets.AWS_GITHUB_ROLE_ARN }}
-          aws-region: eu-west-1
+          aws-region: eu-north-1
 
       - name: Terraform Init
-        run: terraform init
+        run: terraform init -backend-config="bucket=${{ secrets.TF_STATE_BUCKET }}"
 
       - name: Check Drift
         id: drift

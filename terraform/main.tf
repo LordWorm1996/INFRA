@@ -20,9 +20,8 @@ terraform {
   }
 
   backend "s3" {
-    bucket       = "REPLACE-WITH-YOUR-TERRAFORM-STATE-BUCKET"
-    key          = "cloud-foir-sss/terraform.tfstate"
-    region       = "eu-west-1"
+    key          = "cloud-for-sss/terraform.tfstate"
+    region       = "eu-north-1"
     encrypt      = true
     use_lockfile = true
   }
@@ -122,7 +121,10 @@ resource "aws_lambda_function" "api" {
   handler       = "app.lambda_handler"
   runtime       = "python3.12"
 
-  filename = data.archive_file.placeholder.output_path
+  timeout     = 10
+  memory_size = 256
+
+  filename         = data.archive_file.placeholder.output_path
   source_code_hash = data.archive_file.placeholder.output_base64sha256
 
   environment {
@@ -299,12 +301,7 @@ resource "aws_iam_role" "github" {
       Condition = {
         StringEquals = {
           "token.actions.githubusercontent.com:aud" = "sts.amazonaws.com"
-        }
-        StringLike = {
-          "token.actions.githubusercontent.com:sub" = [
-            "repo:${var.github_owner}/${var.infra_repo}:*",
-            "repo:${var.github_owner}/${var.app_repo}:*"
-          ]
+          "token.actions.githubusercontent.com:sub" = var.github_subjects
         }
       }
     }]

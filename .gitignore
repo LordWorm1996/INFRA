@@ -8,3 +8,5 @@ terraform.tfvars
 terraform/.terraform.lock.hcl
 terraform/placeholder.zip
 terraform/api.zip
+terraform.tfstate
+terraform.tfstate.backup

@@ -1,13 +1,7 @@
-data "tls_certificate" "github" {
-  count = length(var.github_subjects) > 0 ? 1 : 0
-  url   = "https://token.actions.githubusercontent.com"
-}
-
 resource "aws_iam_openid_connect_provider" "github" {
-  count           = length(var.github_subjects) > 0 ? 1 : 0
-  url             = "https://token.actions.githubusercontent.com"
-  client_id_list  = ["sts.amazonaws.com"]
-  thumbprint_list = [data.tls_certificate.github[0].certificates[0].sha1_fingerprint]
+  count          = length(var.github_subjects) > 0 ? 1 : 0
+  url            = "https://token.actions.githubusercontent.com"
+  client_id_list = ["sts.amazonaws.com"]
 }
 
 resource "aws_iam_role" "github" {
@@ -19,7 +13,9 @@ resource "aws_iam_role" "github" {
     Statement = [{
       Effect    = "Allow"
       Action    = "sts:AssumeRoleWithWebIdentity"
-      Principal = { Federated = aws_iam_openid_connect_provider.github[0].arn }
+      Principal = {
+        Federated = aws_iam_openid_connect_provider.github[0].arn
+      }
       Condition = {
         StringEquals = {
           "token.actions.githubusercontent.com:aud" = "sts.amazonaws.com"

@@ -100,5 +100,3 @@ resource "aws_s3_object" "site" {
   source       = each.value == "config.js" ? null : "${local.site_dir}/${each.value}"
   etag         = each.value == "config.js" ? md5(local.config_js) : filemd5("${local.site_dir}/${each.value}")
 }
-
-// test comment

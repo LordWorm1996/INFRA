@@ -3,7 +3,12 @@ variable "region" {
 }
 
 variable "bucket_name" {
-  default = "cloud-foir-sss"
+  default = "cloud-for-sss"
+}
+
+variable "app_path" {
+  type    = string
+  default = ""
 }
 
 variable "github_subjects" {
@@ -11,10 +16,6 @@ variable "github_subjects" {
   default = []
 }
 
-variable "infra_repo" {
-  default = "cloud-for-sss"
-}
-
-variable "app_repo" {
-  default = "APP"
+locals {
+  deploy_app = var.app_path != ""
 }

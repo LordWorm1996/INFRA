@@ -86,7 +86,7 @@ resource "terraform_data" "api_code" {
   triggers_replace = [data.archive_file.app[0].output_base64sha256, aws_lambda_function.api.arn]
 
   provisioner "local-exec" {
-    interpreter = ["aws", "lambda", "update-function-code", "--function-name", aws_lambda_function.api.function_name, "--no-cli-pager", "--output", "text", "--query", "LastUpdateStatus", "--zip-file"]
+    interpreter = ["aws", "lambda", "update-function-code", "--function-name", aws_lambda_function.api.function_name, "--region", var.region, "--no-cli-pager", "--output", "text", "--query", "LastUpdateStatus", "--zip-file"]
     command     = "fileb://${data.archive_file.app[0].output_path}"
   }
 }

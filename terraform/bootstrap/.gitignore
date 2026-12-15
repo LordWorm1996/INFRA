@@ -1,0 +1,12 @@
+# Terraform local files
+.terraform/
+/*.tfstate
+/*.tfstate.*
+terraform/tfplan
+terraform.tfvars
+terraform.tfvars
+terraform/.terraform.lock.hcl
+terraform/placeholder.zip
+terraform/api.zip
+terraform.tfstate
+terraform.tfstate.backup

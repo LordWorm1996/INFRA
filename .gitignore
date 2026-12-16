@@ -4,10 +4,12 @@
 /*.tfstate.*
 terraform/tfplan
 terraform.tfvars
-terraform.tfvars
 terraform/.terraform.lock.hcl
 terraform/placeholder.zip
 terraform/api.zip
 terraform.tfstate
 terraform.tfstate.backup
 terraform/bootstrap/.terraform.lock.hcl
+terraform/bootstrap/terraform.tfstate.backup
+terraform/bootstrap/terraform.tfstate
+terraform/bootstrap/.terraform/

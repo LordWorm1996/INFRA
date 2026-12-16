@@ -52,7 +52,14 @@ jobs:
         id: security
         continue-on-error: true
         run: |
-          checkov -d . --framework terraform --output json > checkov-report.json
+          set +e
+          checkov --version
+          checkov -d . --framework terraform --output cli
+          status=$?
+          set -e
+          echo "Checkov exit code: $status"
+          exit "$status"
+
 
       - name: Save Report
         if: always()
@@ -66,11 +73,11 @@ jobs:
         if: always()
         run: |
           if [ "${{ steps.drift.outcome }}" = "failure" ]; then
-            echo "Terraform drift or plan error detected"
+            echo "Terraform plan failed or detected drift."
             exit 1
           fi
 
           if [ "${{ steps.security.outcome }}" = "failure" ]; then
-            echo "Checkov detected security issues. Download the security-report artifact."
+            echo "Checkov failed or detected security issues. See the Security Scan logs."
             exit 1
           fi

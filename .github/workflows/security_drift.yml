@@ -37,9 +37,6 @@ jobs:
           role-to-assume: ${{ secrets.AWS_GITHUB_ROLE_ARN }}
           aws-region: eu-north-1
 
-      - name: Use S3 state
-        run: mv backend.tf.ci backend.tf
-
       - name: Terraform Init
         run: terraform init -backend-config="bucket=${{ secrets.TF_STATE_BUCKET }}"
 

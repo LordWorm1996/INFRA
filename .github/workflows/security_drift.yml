@@ -48,9 +48,12 @@ jobs:
       - name: Install Checkov
         run: pip install checkov
 
+
       - name: Security Scan
+        id: security
         continue-on-error: true
-        run: checkov -d . --framework terraform --output json > checkov-report.json
+        run: |
+          checkov -d . --framework terraform --output json > checkov-report.json
 
       - name: Save Report
         if: always()
@@ -58,11 +61,17 @@ jobs:
         with:
           name: security-report
           path: checkov-report.json
+          if-no-files-found: warn
 
       - name: Report Problems
         if: always()
         run: |
           if [ "${{ steps.drift.outcome }}" = "failure" ]; then
             echo "Terraform drift or plan error detected"
+            exit 1
+          fi
+
+          if [ "${{ steps.security.outcome }}" = "failure" ]; then
+            echo "Checkov detected security issues. Download the security-report artifact."
             exit 1
           fi

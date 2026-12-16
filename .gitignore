@@ -10,3 +10,4 @@ terraform/placeholder.zip
 terraform/api.zip
 terraform.tfstate
 terraform.tfstate.backup
+terraform/bootstrap/.terraform.lock.hcl

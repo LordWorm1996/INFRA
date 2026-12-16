@@ -48,7 +48,6 @@ jobs:
       - name: Install Checkov
         run: pip install checkov
 
-
       - name: Security Scan
         id: security
         continue-on-error: true

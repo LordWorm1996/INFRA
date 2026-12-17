@@ -79,7 +79,7 @@ locals {
   site_files = local.deploy_app ? fileset(local.site_dir, "*") : toset([])
   main_js    = local.deploy_app ? replace(file("${local.site_dir}/main.js"), "REPLACE_WITH_API_URL", aws_apigatewayv2_api.api.api_endpoint) : ""
 
-content_types = {
+  content_types = {
     html = "text/html"
     css  = "text/css"
     js   = "application/javascript"

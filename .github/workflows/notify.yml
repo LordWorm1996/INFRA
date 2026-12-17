@@ -1,8 +1,11 @@
 name: Notify main repo
+
 on:
   push:
     branches: [main]
+
 permissions: {}
+
 jobs:
   notify:
     runs-on: ubuntu-latest

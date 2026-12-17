@@ -77,9 +77,9 @@ resource "aws_s3_bucket_policy" "frontend" {
 locals {
   site_dir   = "${var.app_path}/APP"
   site_files = local.deploy_app ? fileset(local.site_dir, "*") : toset([])
-  config_js  = local.deploy_app ? replace(file("${local.site_dir}/config.js"), "REPLACE_WITH_API_URL", aws_apigatewayv2_api.api.api_endpoint) : ""
+  main_js    = local.deploy_app ? replace(file("${local.site_dir}/main.js"), "REPLACE_WITH_API_URL", aws_apigatewayv2_api.api.api_endpoint) : ""
 
-  content_types = {
+content_types = {
     html = "text/html"
     css  = "text/css"
     js   = "application/javascript"
@@ -96,7 +96,7 @@ resource "aws_s3_object" "site" {
   bucket       = aws_s3_bucket.frontend.id
   key          = each.value
   content_type = lookup(local.content_types, element(reverse(split(".", each.value)), 0), "application/octet-stream")
-  content      = each.value == "config.js" ? local.config_js : null
-  source       = each.value == "config.js" ? null : "${local.site_dir}/${each.value}"
-  etag         = each.value == "config.js" ? md5(local.config_js) : filemd5("${local.site_dir}/${each.value}")
+  content      = each.value == "main.js" ? local.main_js : null
+  source       = each.value == "main.js" ? null : "${local.site_dir}/${each.value}"
+  etag         = each.value == "main.js" ? md5(local.main_js) : filemd5("${local.site_dir}/${each.value}")
 }
